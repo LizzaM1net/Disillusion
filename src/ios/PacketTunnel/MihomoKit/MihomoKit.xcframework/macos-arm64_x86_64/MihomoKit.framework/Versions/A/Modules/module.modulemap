@@ -1,0 +1,8 @@
+framework module "MihomoKit" {
+	header "ref.h"
+    header "MihomoKit.objc.h"
+    header "Universe.objc.h"
+    header "MihomoKit.h"
+
+    export *
+}

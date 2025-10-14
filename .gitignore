@@ -1,0 +1,3 @@
+build
+._*
+CMakeLists.txt.user*

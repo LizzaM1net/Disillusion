@@ -54,9 +54,11 @@ FOUNDATION_EXPORT BOOL MihomoKitApplyConfig(NSString* _Nullable uuid, NSError* _
 
 FOUNDATION_EXPORT void MihomoKitCloseAllConnections(void);
 
-FOUNDATION_EXPORT void MihomoKitConvertV2RayVoid(void);
+FOUNDATION_EXPORT long MihomoKitConvertV2RayVoid(void);
 
-FOUNDATION_EXPORT NSString* _Nonnull MihomoKitConvertsV2Ray(NSString* _Nullable link);
+FOUNDATION_EXPORT id<MihomoKitConfig> _Nullable MihomoKitConvertsV2Ray(NSString* _Nullable link);
+
+FOUNDATION_EXPORT void MihomoKitInit(void);
 
 FOUNDATION_EXPORT void MihomoKitReadPacket(NSData* _Nullable data);
 

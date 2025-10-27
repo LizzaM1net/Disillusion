@@ -1,16 +1,21 @@
 package mihomoKit
 
 import (
+	"encoding/base64"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/eycorsican/go-tun2socks/core"
 	"github.com/eycorsican/go-tun2socks/proxy/socks"
+	"github.com/metacubex/mihomo/adapter/provider"
+	"github.com/metacubex/mihomo/common/convert"
 	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/log"
 	T "github.com/metacubex/mihomo/tunnel"
 	"github.com/metacubex/mihomo/tunnel/statistic"
+	"gopkg.in/yaml.v3"
 )
 
 var (
@@ -29,6 +34,10 @@ type TrafficReceiver interface {
 
 type RealTimeLogger interface {
 	Log(level int, payload string)
+}
+
+func Init() {
+	// Just empty function to load go runtime
 }
 
 func ReadPacket(data []byte) {
@@ -143,35 +152,29 @@ func (p ProxyConfig) IsValid() bool {
 	return p.name != "" && p.config != ""
 }
 
-// func ConvertsV2Ray(link string) Config {
-// 	return ProxyConfig{"", ""}
+func ConvertsV2Ray(link string) Config {
+	link = strings.Split(link, "\n")[0]
+	link = strings.TrimSpace(link)
+	config := base64.StdEncoding.EncodeToString([]byte(link))
+	configMap, err := convert.ConvertsV2Ray([]byte(config))
+	if err != nil || len(configMap) != 1 {
+		return ProxyConfig{"", ""}
+	}
+	ps := provider.ProxySchema{Proxies: configMap}
+	buf, err := yaml.Marshal(ps)
+	if err != nil {
+		return ProxyConfig{"", ""}
+	}
+	return ProxyConfig{configMap[0]["name"].(string), string(buf)}
+}
+
+// func ConvertsV2Ray(link string) string {
 // 	link = strings.Split(link, "\n")[0]
 // 	link = strings.TrimSpace(link)
 // 	config := base64.StdEncoding.EncodeToString([]byte(link))
 // 	configMap, err := convert.ConvertsV2Ray([]byte(config))
 // 	if err != nil || len(configMap) != 1 {
-// 		return ProxyConfig{"", ""}
+// 		return ""
 // 	}
-// 	ps := provider.ProxySchema{Proxies: configMap}
-// 	buf, err := yaml.Marshal(ps)
-// 	if err != nil {
-// 		return ProxyConfig{"", ""}
-// 	}
-// 	return ProxyConfig{configMap[0]["name"].(string), string(buf)}
+// 	return configMap[0]["name"].(string)
 // }
-
-func ConvertV2RayVoid() {
-	return
-}
-
-func ConvertsV2Ray(link string) string {
-	return link
-	// link = strings.Split(link, "\n")[0]
-	// link = strings.TrimSpace(link)
-	// config := base64.StdEncoding.EncodeToString([]byte(link))
-	// configMap, err := convert.ConvertsV2Ray([]byte(config))
-	// if err != nil || len(configMap) != 1 {
-	// 	return ""
-	// }
-	// return configMap[0]["name"].(string)
-}

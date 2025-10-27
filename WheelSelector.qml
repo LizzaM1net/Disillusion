@@ -54,6 +54,15 @@ Control {
 
         onDragStarted: haptic.prepare()
 
+        onMovementEnded: {
+            currentItem.activated()
+        }
+        onCurrentItemChanged: {
+            if (!moving) {
+                currentItem.activated()
+            }
+        }
+
         // delegate: MouseArea {
         //     id: delegate
 
@@ -206,6 +215,9 @@ Control {
             width: row.width
 
             onClicked: view.currentIndex = index
+
+            signal activated
+            onActivated: print("Activated", delegate.name)
 
             Row {
                 id: row

@@ -21,7 +21,6 @@
 }
 
 - (instancetype)initWithManager: (VpnManager*)manager {
-    NSLog(@"Creating");
     self = [super init];
     if (self) {
         m_manager = manager;
@@ -106,50 +105,53 @@ void VpnManager::setConnected(bool newConnected)
 
 void VpnManager::pasteConfig()
 {
-    // QClipboard *clipboard = QGuiApplication::clipboard();
-    // QString clipboardText = clipboard->text();
-    // NSString *rawConfig = clipboardText.toNSString();
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    QString clipboardText = clipboard->text();
+    NSString *rawConfig = clipboardText.toNSString();
     // qDebug() << "Parsing config" << rawConfig;
-    // id<MihomoKitConfig> yamlConfig = MihomoKitConvertsV2Ray(rawConfig);
+    id<MihomoKitConfig> yamlConfig = MihomoKitConvertsV2Ray(rawConfig);
     // NSString *yamlConfig = MihomoKitConvertsV2Ray(rawConfig);
-    MihomoKitConvertV2RayVoid();
 
 //    NSString *yamlConfig = MihomoKitConvertsV2Ray(@"");
 //    qDebug() << "Parsed config, got" << yamlConfig;
 //    return;
-//    
-//    if (![yamlConfig isValid])
-//        return;
-//
-//    NSLog(@"Config valid");
-//    NETunnelProviderManager *tunnel = [[NETunnelProviderManager alloc] init];
-//    tunnel.localizedDescription = [yamlConfig name];
-//    tunnel.enabled = true;
-//
-//    NETunnelProviderProtocol *protocol = [[NETunnelProviderProtocol alloc] init];
-//    protocol.providerBundleIdentifier = @"com.paris17.disillusion.PacketTunnel";
-//    protocol.serverAddress = @"Disillusion";
-//    protocol.includeAllNetworks = true;
-//    protocol.excludeLocalNetworks = true;
-//
-//    NSDictionary<NSString *, NSString *> *config = @{
-//        @"clashConfig" : [NSString stringWithFormat:@"mixed-port: 7892\n"
-//                          "allow-lan: true\n"
-//                          "mode: global\n"
-//                          "log-level: debug\n"
-//                          "\n"
-//                          "%@\n", [yamlConfig config]]
-//    };
-//    protocol.providerConfiguration = config;
-//
-//    tunnel.protocolConfiguration = protocol;
-//
-//    NSLog(@"Saving tunnel config");
-//    [tunnel saveToPreferencesWithCompletionHandler:^(NSError * _Nullable error) {
-//        [NETunnelProviderManager loadAllFromPreferencesWithCompletionHandler:^(NSArray<NETunnelProviderManager *> *tunnels, NSError *error) {
-//            if (tunnels.count == 0) return;
-//            NETunnelProviderManager *tunnel = tunnels.firstObject;
-//            [tunnel.connection startVPNTunnelAndReturnError:nullptr];
-//        }];
-//    }];
+
+    if (![yamlConfig isValid]) {
+        qDebug() << "Invalid config";
+        return;
+    }
+
+    qDebug() << "Valid config";
+
+    NSLog(@"Config valid");
+    NETunnelProviderManager *tunnel = [[NETunnelProviderManager alloc] init];
+    tunnel.localizedDescription = [yamlConfig name];
+    tunnel.enabled = true;
+
+    NETunnelProviderProtocol *protocol = [[NETunnelProviderProtocol alloc] init];
+    protocol.providerBundleIdentifier = @"com.paris17.disillusion.PacketTunnel";
+    protocol.serverAddress = @"Disillusion";
+    protocol.includeAllNetworks = true;
+    protocol.excludeLocalNetworks = true;
+
+    NSDictionary<NSString *, NSString *> *config = @{
+        @"clashConfig" : [NSString stringWithFormat:@"mixed-port: 7892\n"
+                          "allow-lan: true\n"
+                          "mode: global\n"
+                          "log-level: debug\n"
+                          "\n"
+                          "%@\n", [yamlConfig config]]
+    };
+    protocol.providerConfiguration = config;
+
+    tunnel.protocolConfiguration = protocol;
+
+    NSLog(@"Saving tunnel config");
+    [tunnel saveToPreferencesWithCompletionHandler:^(NSError * _Nullable error) {
+        [NETunnelProviderManager loadAllFromPreferencesWithCompletionHandler:^(NSArray<NETunnelProviderManager *> *tunnels, NSError *error) {
+            if (tunnels.count == 0) return;
+            NETunnelProviderManager *tunnel = tunnels.firstObject;
+            [tunnel.connection startVPNTunnelAndReturnError:nullptr];
+        }];
+    }];
 }
